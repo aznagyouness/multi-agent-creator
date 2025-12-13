@@ -1,0 +1,66 @@
+planning_task:
+  description: |
+    Analyze this user request for a new multi-agent system: '{user_input}'. 
+    
+    Follow a **step-by-step reasoning process**:
+    1. Identify the core objective and any ambiguous terms
+    2. Determine the necessary domains of expertise required
+    3. Break down the workflow into sequential stages
+    4. Propose agent roles that match these stages
+    
+    Output a structured requirements document.
+  expected_output: |
+    A markdown document with: 'Objective', 'Proposed Agent Roles', 'Task List', 'Workflow Diagram'.
+  agent: planning_strategist
+  output_file: output/requirements.md
+
+design_task:
+  description: |
+    Using the requirements document, design the full agent system with meticulous attention to CrewAI best practices.
+
+    Focus on:
+    1. Clear, specific Role-Goal-Backstory triads for each agent
+    2. Task definitions that follow the 80/20 rule (detailed tasks, simpler agents)
+    3. Logical workflow with appropriate handoffs
+  expected_output: |
+    Design specification with agent table, task breakdown, and process flow.
+  agent: system_architect
+  context:
+    - planning_task
+  output_file: output/design_spec.md
+
+coding_task:
+  description: |
+    Translate the design specification into **production-ready CrewAI Python code**.
+
+    **CRITICAL REQUIREMENTS**:
+    1. Use proper imports and configuration
+    2. Follow PEP8 style guidelines
+    3. Include comprehensive comments
+    4. Add error handling where appropriate
+    5. Ensure the code is executable immediately
+  expected_output: |
+    A complete, runnable .py file implementing the designed multi-agent system.
+  agent: code_developer
+  context:
+    - design_task
+  output_file: output/generated_crew.py
+
+qa_task:
+  description: |
+    Perform **rigorous validation** on all outputs. Check for:
+
+    1. **Consistency**: Do requirements → design → code align?
+    2. **Completeness**: Are all agents and tasks fully defined?
+    3. **Code Quality**: Syntax errors, best practices, readability
+    4. **Logical Flow**: Can the workflow actually execute as designed?
+    
+    Provide specific, actionable feedback for any issues found.
+  expected_output: |
+    QA report with issue severity ratings (Critical/Major/Minor) or approval confirmation.
+  agent: qa_engineer
+  context:
+    - planning_task
+    - design_task
+    - coding_task
+  output_file: output/qa_report.md
